@@ -11,6 +11,8 @@ Gather at least two players, a pen and paper or a whiteboard. Add names in drawi
 3. Draw while the others guess. Tap **Someone got it** or wait for the buzzer. Select all correct guessers for one point each, or choose **Nobody guessed**.
 4. Tap **Done** to see the scores. Choose the next difficulty and continue, or end the game to see the winners. **Play again** resets scores and decks with the same players and settings.
 
+Soft ticks start at 10 seconds. The last five ticks are higher and louder, followed by a buzzer at zero. Buttons give sound feedback and a short vibration on supported devices. The speaker button mutes both sound and vibration.
+
 The house logo returns home. Progress and sound preferences are stored in this browser when local storage is available. Reloading pauses an active timer. Some browsers restrict storage for local files. Screen wake lock depends on browser support and permissions.
 
 ## GitHub Pages

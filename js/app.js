@@ -18,33 +18,85 @@ function updateSound() {
   sound.title = muted ? 'Unmute' : 'Mute'
   sound.setAttribute('aria-label', sound.title)
 }
-function unlock() {
-  if (!window.AudioContext) return
-  audio ??= new AudioContext()
-  audio.resume().catch(()=>{})
-}
 function quiet() {
   for (const tone of tones) tone.stop()
   tones.clear()
+  navigator.vibrate?.(0)
 }
-function beep(end) {
+function playSound(source, duration, volume, delay) {
+  const gain = audio.createGain()
+  const t = audio.currentTime + delay
+  gain.gain.setValueAtTime(0,t)
+  gain.gain.linearRampToValueAtTime(volume,t+.004)
+  gain.gain.exponentialRampToValueAtTime(.0001,t+duration)
+  source.connect(gain).connect(audio.destination)
+  tones.add(source)
+  source.onended = () => tones.delete(source)
+  source.start(t)
+  source.stop(t+duration)
+}
+function pulse(hz, duration, volume, delay=0, target=hz, type='sine') {
+  const tone = audio.createOscillator()
+  tone.type = type
+  const t = audio.currentTime + delay
+  tone.frequency.setValueAtTime(hz,t)
+  if (target!==hz) tone.frequency.exponentialRampToValueAtTime(target,t+duration*.65)
+  playSound(tone,duration,volume,delay)
+}
+function shuffleSound() {
+  const buffer = audio.createBuffer(1,Math.floor(audio.sampleRate*.09),audio.sampleRate)
+  const samples = buffer.getChannelData(0)
+  for (let i=0;i<samples.length;i++) samples[i]=Math.random()*2-1
+  for (const delay of [0,.055,.11]) {
+    const card = audio.createBufferSource()
+    card.buffer = buffer
+    card.playbackRate.value = .8+delay*4
+    playSound(card,.09,.11,delay)
+  }
+}
+function feedback(action) {
+  if (muted) return
+  navigator.vibrate?.(action==='got' ? [18,45,25] : 9)
+  if (!window.AudioContext) return
+  try {
+    audio ??= new AudioContext()
+    if (audio.state!=='running') audio.resume().catch(()=>{})
+  } catch { return }
+  switch(action) {
+    case 'add': pulse(420,.14,.2,0,920); break
+    case 'remove': pulse(610,.15,.2,0,210); break
+    case 'level': pulse(1250,.05,.15,0,650,'triangle'); break
+    case 'deal': shuffleSound(); break
+    case 'pick':
+      pulse(660,.23,.18,0,640,'triangle')
+      pulse(1320,.09,.08)
+      break
+    case 'play':
+      pulse(520,.19,.16)
+      pulse(780,.24,.18,.085)
+      break
+    case 'got':
+      pulse(1040,.45,.19)
+      pulse(1560,.35,.1,.06)
+      break
+    case 'end':
+      pulse(530,.24,.16)
+      pulse(795,.24,.15,.095)
+      pulse(1060,.55,.18,.19)
+      break
+    default: pulse(480,.09,.18,0,240)
+  }
+}
+function countdown(seconds) {
   if (!audio || muted) return
-  const tone = audio.createOscillator(), gain = audio.createGain()
-  const t = audio.currentTime, duration = end ? .72 : .12
-  tone.type = end ? 'sawtooth' : 'sine'
-  tone.frequency.value = end ? 155 : 940
-  gain.gain.value = end ? .13 : .35
-  gain.gain.exponentialRampToValueAtTime(.001,t+duration)
-  tone.connect(gain).connect(audio.destination)
-  tones.add(tone)
-  tone.onended = () => tones.delete(tone)
-  tone.start()
-  tone.stop(t+duration)
+  if (!seconds) pulse(155,.72,.13,0,155,'sawtooth')
+  else if (seconds<=5) pulse(940,.13,.35)
+  else if (seconds<=10) pulse(620,.11,.16)
 }
 sound.onclick = () => {
   muted = !muted
   if (muted) quiet()
-  else unlock()
+  else feedback('unmute')
   updateSound()
   save()
 }
@@ -83,6 +135,7 @@ function render() {
 document.querySelector('#home').onclick = () => {
   if (!game || (game.active(state) && !confirm('Leave this game and clear all progress?'))) return
   quiet()
+  feedback('home')
   game = state = null
   render()
 }
@@ -91,6 +144,7 @@ main.onclick = event => {
   if (!b) return
   if (b.dataset.game) {
     game = games.find(item=>item.id===b.dataset.game)
+    feedback('open')
     state = game.create()
     render()
   } else if (b.dataset.action) game.action(state,b.dataset.action,Number(b.value))

@@ -90,6 +90,7 @@ const sketch = (() => {
       field.reportValidity()
       return
     }
+    feedback('add')
     s.names.push(name)
     render()
     main.querySelector('form input').focus()
@@ -107,6 +108,7 @@ const sketch = (() => {
     }
   }
   function action(s,id,i) {
+    const cue = id==='play' && s.screen==='guess' ? 'resume' : id
     switch(id) {
       case 'remove': s.names.splice(i,1); break
       case 'level': s.level=i; break
@@ -124,7 +126,6 @@ const sketch = (() => {
         s.screen='preview'
         break
       case 'play':
-        unlock()
         if (s.screen==='preview') s.left=s.seconds*1000
         s.last=Math.ceil(s.left/1000)
         s.end=Date.now()+s.left
@@ -147,6 +148,7 @@ const sketch = (() => {
         break
       case 'home': return document.querySelector('#home').click()
     }
+    feedback(cue)
     render()
   }
   function tick(s) {
@@ -154,14 +156,14 @@ const sketch = (() => {
     const left = Math.max(0,s.end-Date.now())
     const seconds = Math.ceil(left/1000)
     if (!seconds) {
-      beep(true)
+      countdown(0)
       s.end=null
       s.screen='reveal'
       render()
     } else if (seconds!==s.last) {
       s.last=seconds
       document.querySelector('#clock').textContent=time(left)
-      if (seconds<=5) beep(false)
+      countdown(seconds)
     }
   }
   return {id:'sketch',name:'Sketch Relay',image:'pencil.svg',players:2,
