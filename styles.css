@@ -13,7 +13,9 @@ button:focus-visible,input:focus-visible{outline:4px solid #e77916;outline-offse
 #home{gap:0;font-size:clamp(20px,2.1vw,44px);letter-spacing:-.065em;font-weight:900}
 #home span{color:var(--purple);margin-left:.19em}
 #home svg{width:1.7em;margin-right:.28em}
-#sound{padding:0;width:3em;height:3em;border-radius:50%;box-shadow:0 3px}
+.controls{display:flex;gap:.65em;flex:none}
+.controls button[hidden],#vibration[aria-pressed=true] .slash,#vibration[aria-pressed=false] .waves{display:none}
+.controls button{padding:0;width:3em;height:3em;border-radius:50%;box-shadow:0 3px}
 main{outline:none;width:min(92%,54em);margin:clamp(24px,6vh,90px) auto 5em;text-align:center}
 h1,h2{font-family:"Arial Rounded MT Bold","Trebuchet MS",Arial,sans-serif;font-weight:900;line-height:1.08;letter-spacing:-.055em}
 h1{font-size:clamp(2rem,4vw,4rem)}

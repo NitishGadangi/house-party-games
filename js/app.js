@@ -1,6 +1,8 @@
 const games = [sketch, imposter]
 const main = document.querySelector('main')
 const sound = document.querySelector('#sound')
+const vibration = document.querySelector('#vibration')
+const canVibrate = typeof navigator.vibrate === 'function'
 const key = 'houseparty.v1'
 let saved
 try {
@@ -10,13 +12,14 @@ try {
 let game = saved?.state && games.find(item => item.id === saved.id)
 let state = game ? saved.state : null
 let muted = saved?.muted || false
+let vibrationEnabled = saved?.vibrationEnabled ?? true
 let audio, wake, pending
 const tones = new Set()
 const arrow = '<svg width="26" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>'
 function save() {
   try {
     if (game) localStorage.setItem(key+'.'+game.id, JSON.stringify(state))
-    localStorage.setItem(key, JSON.stringify({id:game?.id,muted}))
+    localStorage.setItem(key, JSON.stringify({id:game?.id,muted,vibrationEnabled}))
   } catch {}
 }
 function updateSound() {
@@ -24,10 +27,18 @@ function updateSound() {
   sound.title = muted ? 'Unmute' : 'Mute'
   sound.setAttribute('aria-label', sound.title)
 }
-function quiet() {
+function updateVibration() {
+  vibration.hidden = !canVibrate
+  vibration.title = vibrationEnabled ? 'Disable vibration' : 'Enable vibration'
+  vibration.setAttribute('aria-pressed', String(vibrationEnabled))
+}
+function stopSounds() {
   for (const tone of tones) tone.stop()
   tones.clear()
-  navigator.vibrate?.(0)
+}
+function quiet() {
+  stopSounds()
+  if (canVibrate && vibrationEnabled) navigator.vibrate(0)
 }
 function playSound(source, duration, volume, delay) {
   const gain = audio.createGain()
@@ -61,9 +72,8 @@ function shuffleSound() {
   }
 }
 function feedback(action) {
-  if (muted) return
-  navigator.vibrate?.(action==='got' ? [18,45,25] : 9)
-  if (!window.AudioContext) return
+  if (canVibrate && vibrationEnabled) navigator.vibrate(action==='got' ? [18,45,25] : 9)
+  if (muted || !window.AudioContext) return
   try {
     audio ??= new AudioContext()
     if (audio.state!=='running') audio.resume().catch(()=>{})
@@ -99,9 +109,15 @@ function countdown(seconds) {
   else if (seconds<=5) pulse(940,.13,.35)
   else if (seconds<=10) pulse(620,.11,.16)
 }
+vibration.onclick = () => {
+  vibrationEnabled = !vibrationEnabled
+  updateVibration()
+  if (canVibrate) navigator.vibrate(vibrationEnabled ? 9 : 0)
+  save()
+}
 sound.onclick = () => {
   muted = !muted
-  if (muted) quiet()
+  if (muted) stopSounds()
   else feedback('unmute')
   updateSound()
   save()
@@ -164,4 +180,5 @@ window.addEventListener('pagehide',()=>{game?.restore(state); quiet(); save()})
 window.addEventListener('pageshow',e=>{ if(e.persisted) render() })
 game?.restore(state)
 updateSound()
+updateVibration()
 render()

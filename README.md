@@ -30,7 +30,7 @@ Random picks one of eight categories with equal probability. Each has 30 pairs. 
 
 Refreshing a private Imposter card returns to the same player's handoff. Each game has a separate local save. Returning home clears the current game after confirmation if in progress. Secrets are hidden in the interface but can be inspected in browser storage, so use a trusted device.
 
-Soft ticks start at 10 seconds. The last five ticks are higher and louder, followed by a buzzer at zero. Buttons give sound feedback and a short vibration on supported devices. The speaker button mutes both sound and vibration.
+Soft ticks start at 10 seconds. The last five ticks are higher and louder, followed by a buzzer at zero. Buttons give sound feedback and a short vibration on supported devices. The speaker controls sound only. The phone button independently toggles vibration and appears when the browser exposes the Vibration API. Both settings default to on and are saved across games and visits.
 
 The house logo returns home. Progress and sound preferences are stored in this browser when local storage is available. Reloading pauses an active timer. Some browsers restrict storage for local files. Screen wake lock depends on browser support and permissions.
 
