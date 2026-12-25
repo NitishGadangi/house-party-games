@@ -1,10 +1,10 @@
 const imposter = (() => {
   const {escape,button,time,shuffle,players,timer,scoresView} = party
-  const categories = Object.keys(imposterWords)
+  const categories = Object.keys(imposterPairs)
   const randomIndex = size => Math.floor(Math.random()*size)
   const create = () => ({
     screen:'lobby', names:[], scores:[], seconds:120, category:'Random',
-    hint:true, round:0, decks:{}
+    undercover:false, hint:true, round:0, decks:{}
   })
   const option = (action,label) => button(action,label,'','option')
   const running = s => s.screen==='discussion' && !!s.end
@@ -12,8 +12,12 @@ const imposter = (() => {
   function begin(s) {
     s.round++
     s.topic = s.category==='Random' ? categories[randomIndex(categories.length)] : s.category
-    if (!s.decks[s.topic]?.length) s.decks[s.topic] = shuffle([...imposterWords[s.topic]])
-    s.word = s.decks[s.topic].pop()
+    if (!s.decks[s.topic]?.length) s.decks[s.topic] = shuffle(Object.keys(imposterPairs[s.topic]))
+    const base = s.decks[s.topic].pop()
+    const partner = imposterPairs[s.topic][base]
+    const swap = s.undercover && randomIndex(2)
+    s.word = swap ? partner : base
+    s.otherWord = s.undercover ? (swap ? base : partner) : null
     s.spy = randomIndex(s.names.length)
     s.first = randomIndex(s.names.length)
     s.player = 0
@@ -22,16 +26,29 @@ const imposter = (() => {
   }
   function settings(s) {
     const choices = ['Random',...categories].map(c=>`<option ${c===s.category?'selected':''}>${c}</option>`)
-    return `<label>Category<select name="category">${choices.join('')}</select></label>
+    return `<fieldset class="modes"><legend>Game mode</legend>
+        <div class="row">
+          <label><input type="radio" name="mode" value="classic" ${s.undercover?'':'checked'}>Classic</label>
+          <label><input type="radio" name="mode" value="undercover" ${s.undercover?'checked':''}>Undercover</label>
+        </div>
+        <p class="classic-help">The Imposter knows their role and gets no word.</p>
+        <p class="undercover-help">One player gets a different but related word. Nobody is told their role.</p>
+      </fieldset>
+      <label>Category<select name="category">${choices.join('')}</select></label>
       <label class="toggle"><input type="checkbox" name="hint" ${s.hint?'checked':''}>Imposter sees the category</label>
       ${timer(s,'Discussion time')}`
+  }
+  function revealWords(s) {
+    if (!s.undercover) return `<p>The word was</p><h1>${s.word}</h1>`
+    return `<div class="list"><div>Group word<strong>${s.word}</strong></div>
+      <div>Imposter word<strong>${s.otherWord}</strong></div></div>`
   }
   function view(s) {
     const names = s.names.map(escape)
     let body
     switch (s.screen) {
       case 'lobby':
-        body = `<h1>Find the Imposter</h1><p>Add 3–12 players. One of you will bluff.</p>
+        body = `<h1>Find the Imposter</h1><p>Add 3–12 players. Spot the odd one out.</p>
           ${players(s,12)}${settings(s)}${button('start','Start round','','primary',names.length<3?'disabled':'')}`
         break
       case 'settings':
@@ -42,9 +59,9 @@ const imposter = (() => {
           ${button('show','Tap to see your word')}`
         break
       case 'card': {
-        const secret = s.player===s.spy ? 'You are the Imposter' : s.word
+        const secret = s.player===s.spy ? (s.otherWord || 'You are the Imposter') : s.word
         body = `<p>For ${names[s.player]} only</p><h1>${secret}</h1>
-          <p>${s.hint?s.topic:'Keep it secret'}</p>${button('hide','Hide and pass')}`
+          <p>${s.undercover || s.hint?s.topic:'Keep it secret'}</p>${button('hide','Hide and pass')}`
         break
       }
       case 'clues':
@@ -57,21 +74,21 @@ const imposter = (() => {
           <div class="row">${running(s)?option('pause','Pause'):option('resume','Resume')}${button('vote','Vote now')}</div>`
         break
       case 'vote':
-        body = `<h1>Who’s bluffing?</h1><p>Point together on three. If tied, discuss briefly and vote again. Select one suspect.</p>
+        body = `<h1>${s.undercover?'Who had a different word?':'Who’s bluffing?'}</h1><p>Point together on three. If tied, discuss briefly and vote again. Select one suspect.</p>
           <div class="suspects">${names.map((n,i)=>button('select',n,i,'option','aria-pressed="'+(s.suspect===i)+'"')).join('')}</div>
           ${button('confirm','Confirm vote','','primary',s.suspect===null?'disabled':'')}`
         break
       case 'guessWord':
-        body = `<h1>Imposter caught!</h1><p>${names[s.spy]}, say your one guess aloud before revealing the word.</p>
+        body = `<h1>Imposter caught!</h1><p>${names[s.spy]}, make one guess aloud at the group’s word.</p>
           ${button('reveal','Reveal word')}`
         break
       case 'caught':
-        body = `<p>${names[s.spy]} was the Imposter. The word was</p><h1>${s.word}</h1>
+        body = `<p>${names[s.spy]} was the Imposter.</p>${revealWords(s)}
           ${button('right','Guessed right')}${option('wrong','Guessed wrong')}`
         break
       case 'escaped':
         body = `<h1>The Imposter escaped!</h1><p>You voted for ${names[s.suspect]}. ${names[s.spy]} was the Imposter and earns 2 points.</p>
-          <p>The word was <strong>${s.word}</strong>.</p>${button('score','Show scores')}`
+          ${revealWords(s)}${button('score','Show scores')}`
         break
       case 'board':
         body = scoresView(s)+button('next','Next round')+option('settings','Change settings')+option('end','End game')
@@ -135,14 +152,15 @@ const imposter = (() => {
     party.restore(s)
   }
   function input(s,field) {
-    if (field.name==='category') s.category=field.value
+    if (field.name==='mode') s.undercover=field.value==='undercover'
+    else if (field.name==='category') s.category=field.value
     else if (field.name==='hint') s.hint=field.checked
     else return party.input(s,field)
     feedback('level')
     save()
   }
   return {id:'imposter',name:'Find the Imposter',image:'detective.svg',players:3,max:12,
-    description:'Everyone but one knows the word. Give clues and catch the bluffer!',
+    description:'Trade clues and spot the odd one out. Play Classic or Undercover!',
     create,view,action,input,restore,running,add:(s,form)=>party.add(s,form,12),
     tick:s=>party.tick(s,'vote'),active:s=>s.screen!=='final' && s.names.length>0}
 })()
