@@ -71,3 +71,26 @@ legend{margin-bottom:.65em}
  .guess{padding:1.1em .75em}
 }
 .cards{display:grid;gap:2em}
+.imposter .art{background-color:#ffbca7}
+.imposter .tag{background:#ffbca7}
+.imposter select{display:block;width:100%;font:inherit;color:inherit;background:white;border:2px solid;border-radius:12px;padding:.7em;margin-top:.4em}
+.toggle{display:flex;gap:.6em;align-items:center;min-height:44px}
+.toggle input[type=checkbox]{flex:none;accent-color:var(--purple);width:24px;height:24px}
+.card h1{display:grid;align-items:center;min-height:3.5em;font-size:clamp(1.65rem,5vw,3rem);background:#fff1e6;border-radius:18px;padding:.5em}
+.card p{font-size:1em}
+.clues ol{margin:0;padding:1em 1em 1em 3em;background:#f4efff;border-radius:12px;text-align:left;line-height:1.8}
+.discussion{width:100%}
+.suspects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75em}
+.suspects button{padding-inline:.4em}
+@media(min-width:761px){
+ main:has(.home){margin-top:1vh;width:min(92%,60em)}
+ .home h1{font-size:min(5.4vw,4.5em);margin-bottom:.65em}
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ article{display:flex;flex-direction:column}
+ .art{border-right:none;border-bottom:var(--line)}
+ .art img{height:clamp(190px,30vh,330px)}
+ .details{padding:1.5em 1.7em 1.8em;flex:1;justify-content:start}
+ .details h2{font-size:clamp(1.85em,3.4vw,2.6em)}
+ .details p{margin-bottom:1.1em}
+ .details button{margin-top:auto}
+}

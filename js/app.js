@@ -1,17 +1,23 @@
-const games = [sketch]
+const games = [sketch, imposter]
 const main = document.querySelector('main')
 const sound = document.querySelector('#sound')
 const key = 'houseparty.v1'
 let saved
-try { saved = JSON.parse(localStorage.getItem(key)) } catch {}
-let game = games.find(item => item.id === saved?.id)
+try {
+  saved = JSON.parse(localStorage.getItem(key))
+  if (saved?.id && !saved.state) saved.state = JSON.parse(localStorage.getItem(key+'.'+saved.id))
+} catch {}
+let game = saved?.state && games.find(item => item.id === saved.id)
 let state = game ? saved.state : null
 let muted = saved?.muted || false
 let audio, wake, pending
 const tones = new Set()
 const arrow = '<svg width="26" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>'
 function save() {
-  try { localStorage.setItem(key, JSON.stringify({id:game?.id,state,muted})) } catch {}
+  try {
+    if (game) localStorage.setItem(key+'.'+game.id, JSON.stringify(state))
+    localStorage.setItem(key, JSON.stringify({id:game?.id,muted}))
+  } catch {}
 }
 function updateSound() {
   sound.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path d="'+(muted?'M16 10l5 5m0-5-5 5':'M16 9q3 3 0 6m3-9q6 6 0 12')+'"/></svg>'
@@ -122,11 +128,11 @@ function render() {
     <section class="home">
       <h1>Pick a <span>game<svg viewBox="0 0 200 22" aria-hidden="true"><path d="M5 15Q95-2 195 9M38 19Q110 9 165 16" stroke="#8053f9" fill="none" stroke-width="6" stroke-linecap="round"/></svg></span></h1>
       <div class="cards">${games.map(item=>`
-        <article><div class="art"><img src="./${item.image}" alt=""></div>
+        <article class="${item.id}"><div class="art"><img src="./${item.image}" alt=""></div>
         <div class="details">
-          <div class="players"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3" fill="none" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2 20q0-6 7-6t7 6M16 5a3 3 0 0 1 0 6m2 4q4 1 4 5"/></svg>${item.players}+ players</div>
+          <div class="players"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3" fill="none" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2 20q0-6 7-6t7 6M16 5a3 3 0 0 1 0 6m2 4q4 1 4 5"/></svg>${item.players}${item.max ? '–'+item.max : '+'} players</div>
           <h2>${item.name}</h2><p>${item.description}</p>
-          <button class="primary" data-game="${item.id}">Play game ${arrow}</button>
+          <button class="primary" aria-label="Play ${item.name}" data-game="${item.id}">Play game ${arrow}</button>
         </div></article>`).join('')}</div>
     </section>`
   main.focus({preventScroll:true})
@@ -136,6 +142,7 @@ document.querySelector('#home').onclick = () => {
   if (!game || (game.active(state) && !confirm('Leave this game and clear all progress?'))) return
   quiet()
   feedback('home')
+  try { localStorage.removeItem(key+'.'+game.id) } catch {}
   game = state = null
   render()
 }

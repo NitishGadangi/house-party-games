@@ -11,6 +11,22 @@ Gather at least two players, a pen and paper or a whiteboard. Add names in drawi
 3. Draw while the others guess. Tap **Someone got it** or wait for the buzzer. Select all correct guessers for one point each, or choose **Nobody guessed**.
 4. Tap **Done** to see the scores. Choose the next difficulty and continue, or end the game to see the winners. **Play again** resets scores and decks with the same players and settings.
 
+## Play Find the Imposter
+
+Use one device with 3–12 players. Turn off screen sharing during private cards. Choose a category or keep Random, decide whether the Imposter sees the category, and set a discussion time from 60 to 300 seconds. The default is 120 seconds with the category visible on private cards.
+
+1. Pass the device in entry order. Each player taps to read their card, then hides it. One randomly chosen player gets the Imposter role in place of the shared word.
+2. Start with the named player. Go around twice, giving one short clue per turn without saying the word.
+3. Start the discussion timer. When time runs out or someone taps **Vote now**, point together at one suspect. Discuss ties and point again before confirming a name.
+4. An undetected Imposter earns 2 points. A caught Imposter makes one spoken guess before the word is revealed. A correct guess earns the Imposter 1 point. Otherwise, everyone else earns 1 point each.
+5. Change settings between rounds without changing the roster or scores. **Play again** resets scores and word decks with the same players and settings.
+
+Random picks one of eight categories with equal probability. Each has 30 original prompts and its own shuffled deck. Each player has an equal chance to be the Imposter every round, including the previous Imposter.
+
+## Shared controls and privacy
+
+Refreshing a private Imposter card returns to the same player's handoff. Each game has a separate local save. Returning home clears the current game after confirmation if in progress. Secrets are hidden in the interface but can be inspected in browser storage, so use a trusted device.
+
 Soft ticks start at 10 seconds. The last five ticks are higher and louder, followed by a buzzer at zero. Buttons give sound feedback and a short vibration on supported devices. The speaker button mutes both sound and vibration.
 
 The house logo returns home. Progress and sound preferences are stored in this browser when local storage is available. Reloading pauses an active timer. Some browsers restrict storage for local files. Screen wake lock depends on browser support and permissions.
@@ -19,7 +35,7 @@ The house logo returns home. Progress and sound preferences are stored in this b
 
 Once the files are in the repository root on main, open **Settings → Pages**. Under **Build and deployment**, choose **Deploy from a branch**, select **main** and **/ (root)**, then **Save**. Open the site URL shown by GitHub after deployment.
 
-## Word list
+## Sketch Relay word list
 
 The 500 prompts were hand-selected from [mvark’s Skribbl-words.csv](https://gist.github.com/mvark/9e0682c62d75625441f6ded366245203), trimmed, lowercased and deduplicated. Only letters and digits count toward Easy (3–5), Medium (6–8) and Hard (9+). Each difficulty has its own shuffled deck.
 
