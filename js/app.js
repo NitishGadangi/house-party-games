@@ -138,6 +138,7 @@ async function keepAwake() {
   }
 }
 function render() {
+  game?.prepare?.(state)
   save()
   keepAwake()
   main.innerHTML = game ? game.view(state) : `

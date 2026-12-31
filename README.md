@@ -15,12 +15,25 @@ Names and memberships stay in this browser’s local storage on this device. Any
 
 ## Play Sketch Relay
 
+### Individual (default)
+
 Gather at least two players, a pen and paper or a whiteboard. Add names in drawing order. Medium and 90 seconds are selected initially. You can change the time in the lobby or before each turn.
 
 1. Pass the device to the drawer. Keep it private until the timer starts. If casting, hide the shared display during word selection.
 2. Pick one of three words or request new ones. Review the clue and tap **Start timer** before showing everyone the screen.
 3. Draw while the others guess. Tap **Someone got it** or wait for the buzzer. Select all correct guessers for one point each, or choose **Nobody guessed**.
 4. Tap **Done** to see the scores. Choose the next difficulty and continue, or end the game to see the winners. **Play again** resets scores and decks with the same players and settings.
+
+### Team Battle
+
+Choose **Team Battle** with at least four players. The lobby splits the lineup into two teams. Rename them, shuffle, or use the arrows to move players. Keep at least two players per team. An extra player is fine. Team changes leave the saved group untouched.
+
+1. Set the timer and difficulty. A random team draws first. Teams alternate turns and each rotates through its own drawers in the order shown.
+2. Pass the device to the opposing team to choose a word. Keep it private and turn off screen sharing. The next screen hides the choice until the drawer taps **Show my word**.
+3. Tap **Start timer** and draw on paper. Only the drawer’s teammates guess. Tap **Guessed it!** and confirm to give the drawing team 1 point. **Back to drawing** cancels an accidental tap. If the clock reaches zero, the opposing team gets 1 point.
+4. **Show scores** shows the next drawer and lets you adjust difficulty. End whenever you like. The game warns you if one team has drawn more often. Equal scores are a draw. **Play again** keeps the teams and settings, resets the scores and decks, and picks a fresh starting team.
+
+Reloading during private word selection or preview returns to the corresponding handoff. Reloading a running round pauses it with the same clues.
 
 ## Play Find the Imposter
 

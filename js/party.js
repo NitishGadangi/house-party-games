@@ -43,7 +43,8 @@ const party = (() => {
     if (!seconds) {
       countdown(0)
       s.end=null
-      s.screen=next
+      if (typeof next==='function') next(s)
+      else s.screen=next
       render()
     } else if (seconds!==s.last) {
       s.last=seconds

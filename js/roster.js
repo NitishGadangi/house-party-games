@@ -59,7 +59,7 @@ const roster = (() => {
   const control = (action,label,id=0,style='link') =>
     `<button type="button" class="${style}" data-roster="${action}" value="${id}">${label}</button>`
 
-  function players(s,max=Infinity,reorderable=false) {
+  function players(s,max=Infinity,reorderable=false,customList=null) {
     const count = s.names.length
     const chosen = group(s.groupId)
     const changed = chosen && JSON.stringify(names(chosen.playerIds))!==JSON.stringify(s.names)
@@ -72,12 +72,12 @@ const roster = (() => {
       <div class="roster-heading">Playing today (${count}) ${data.players.length?control('pick','Select players'):''}</div>
       ${count>max?`<p role="alert">Remove ${count-max} to play with at most ${max}. Your saved group stays the same.</p>`:''}
       ${reorderable && count>1?'<p class="order-tip">Drag the handles to match your seating order.</p>':''}
-      <div class="list ${reorderable && count>1?'sortable':''}">${s.names.map((n,i)=>`<div>
+      ${customList ?? `<div class="list ${reorderable && count>1?'sortable':''}">${s.names.map((n,i)=>`<div>
         ${reorderable && count>1?`<button class="grip" aria-label="Move player ${i+1}" aria-keyshortcuts="ArrowUp ArrowDown" title="Drag or use the up and down arrows">
           <svg width="18" height="24" viewBox="0 0 18 24" fill="currentColor" aria-hidden="true">
             <circle cx="5" cy="5" r="2"/><circle cx="13" cy="5" r="2"/><circle cx="5" cy="12" r="2"/><circle cx="13" cy="12" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="13" cy="19" r="2"/>
           </svg></button>`:''}
-        <span>${escape(n)}</span>${party.button('remove','×',i,'remove','aria-label="Remove player '+(i+1)+'"')}</div>`).join('')}</div>
+        <span>${escape(n)}</span>${party.button('remove','×',i,'remove','aria-label="Remove player '+(i+1)+'"')}</div>`).join('')}</div>`}
       ${count?`<div class="roster-heading">${!chosen||changed?control('copy','Save as new group'):''}${control('clearLobby','Clear selection')}</div>`:''}
     </div>`
   }
