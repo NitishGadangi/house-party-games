@@ -9,6 +9,15 @@ const imposter = (() => {
   const option = (action,label) => button(action,label,'','option')
   const running = s => s.screen==='discussion' && !!s.end
 
+  function chooseImposter(turns) {
+    const first = randomIndex(turns.length)
+    if (Math.random()<0.7) return first
+
+    const draw = randomIndex(turns.length-1)
+    const second = draw>=first ? draw+1 : draw
+    return turns[second]<turns[first] ? second : first
+  }
+
   function begin(s) {
     s.round++
     s.topic = s.category==='Random' ? categories[randomIndex(categories.length)] : s.category
@@ -18,7 +27,8 @@ const imposter = (() => {
     const swap = s.undercover && randomIndex(2)
     s.word = swap ? partner : base
     s.otherWord = s.undercover ? (swap ? base : partner) : null
-    s.spy = randomIndex(s.names.length)
+    s.spy = chooseImposter(s.imposterTurns)
+    s.imposterTurns[s.spy]++
     s.first = randomIndex(s.names.length)
     s.player = 0
     s.suspect = null
@@ -112,6 +122,7 @@ const imposter = (() => {
         s.round=0
         s.decks={}
         s.scores=s.names.map(()=>0)
+        s.imposterTurns=s.names.map(()=>0)
         begin(s)
         break
       case 'next': begin(s); break
@@ -144,6 +155,9 @@ const imposter = (() => {
     render()
   }
   function restore(s) {
+    if (!s.imposterTurns && s.round>0) {
+      s.imposterTurns=s.names.map((_,i)=>Number(i===s.spy))
+    }
     if (['guessWord','caught','escaped'].includes(s.screen)) resolveVote(s)
     if (s.screen==='card') s.screen='pass'
     party.restore(s)

@@ -35,7 +35,9 @@ Use one device with 3–12 players. Turn off screen sharing during private cards
 4. Confirming the vote reveals the Imposter and awards points immediately. If caught, everyone except the Imposter earns 1 point each. If the Imposter escapes, only the Imposter earns 1 point.
 5. Choose the next category directly on the scoreboard, or keep the current selection. Use **Change settings** for mode, hint and discussion time. **Play again** resets scores and word decks with the same players and settings.
 
-Random picks one of eight categories with equal probability. Each has 30 pairs. Both modes draw from the same shuffled category deck, so switching modes preserves progress. Each player has an equal chance to be the Imposter every round, including the previous Imposter.
+Random picks one of eight categories with equal probability. Each has 30 pairs. Both modes draw from the same shuffled category deck, so switching modes preserves progress. The Imposter draw is 70% uniform. For the other 30%, the game randomly draws two different players and picks whoever has been the Imposter fewer times. Ties are random. Anyone can be picked twice in a row, and the first clue-giver is chosen independently.
+
+Both modes share the same turn counts within a game. Refreshing or changing settings keeps those counts. **Play again** starts fresh. Games saved before turn tracking began count only the most recent Imposter when they resume.
 
 ## Shared controls and privacy
 
