@@ -169,3 +169,49 @@ body:has(#roster[open]){overflow:hidden}
  .team-member{flex-wrap:wrap;justify-content:space-evenly}
  .team-member span{flex-basis:100%;text-align:center}
 }
+.truth .art{background-color:#a4efd9}
+@media(min-width:761px) and (max-width:1050px){
+ .cards article:last-child{grid-column:1/-1;justify-self:center;width:calc(50% - 1em)}
+}
+@media(min-width:1051px){
+ main:has(.home){width:min(93%,77em)}
+ .cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.6em}
+ .details{padding:1.4em}
+ .details h2{font-size:clamp(1.8em,2.65vw,2.25em)}
+ .art img{height:clamp(186px,27vh,310px)}
+}
+.spin-game{width:100%;align-items:center;display:grid;grid-template-columns:1.4fr 1fr}
+.spin-table{container-type:inline-size;position:relative;width:100%;aspect-ratio:1;isolation:isolate}
+.spin-table::before,.spin-table::after{content:"";position:absolute;inset:9%;border-radius:50%;background:radial-gradient(#effff8,#bdeddc);border:3px solid;box-shadow:0 5px var(--ink),inset 0 0 0 6px #ffffffa8;z-index:-1}
+.spin-table::after{inset:19%;border:2px dashed #35957f77;background:none;box-shadow:none}
+.spin-table ol{list-style:none;margin:0;padding:0}
+.spin-table li{position:absolute;transform:translate(-50%,-50%);width:20%;font-size:clamp(12px,3.6cqw,20px);display:grid;justify-items:center;grid-template-columns:100%;gap:2px}
+.spin-table li b{display:grid;place-items:center;width:11cqw;aspect-ratio:1;border-radius:50%;border:2px solid;background:#dfccff;box-shadow:0 2px var(--ink);font-size:1.1em}
+.spin-table li:nth-child(4n+2) b{background:#ffa898}
+.spin-table li:nth-child(4n+3) b{background:#ffdf6b}
+.spin-table li:nth-child(4n) b{background:#92d8ff}
+.spin-table li span{max-width:100%;white-space:nowrap;background:white;border-radius:8px;padding:0 .3em;overflow:hidden;text-overflow:ellipsis}
+.spin-table li.chosen b,.spin-table li.chosen span{background:var(--purple);color:white}
+.spin-table li.chosen b{outline:1cqw solid #ffda47;transform:scale(1.12);border-color:var(--ink);margin-bottom:3px}
+.spin-table li.receiver b{outline:1cqw solid #ff8264}
+.spin-table .bottle{position:absolute;inset:22%;width:56%;height:56%;border:0;background:none;box-shadow:none;padding:0;border-radius:50%;opacity:1;transform:none}
+.bottle img{height:89%;width:36%;filter:drop-shadow(1cqw 1cqw .45cqw #20434344);pointer-events:none}
+.spin-controls{display:flex;flex-direction:column;gap:1em;min-width:0}
+.spin-controls h1{font-size:clamp(1.7rem,3vw,3rem)}
+.spin-controls .row button{padding-inline:.4em}
+.spin-controls .link{align-self:center}
+.truth-choice,.dare-choice{background:#99edda;font-size:1.25em}
+.dare-choice{background:#ffad9c}
+.recap table{table-layout:fixed;border-spacing:0 .4em}
+.recap th,.recap td{padding:.65em .25em;background:#f4efff}
+.recap tr>*:first-child{text-align:left;width:52%;padding-left:.7em;border-radius:12px 0 0 12px}
+.recap tr>*:last-child{border-radius:0 12px 12px 0}
+.recap thead th,.recap tfoot>*{background:#c5f5d6;font-weight:800}
+@media(max-width:850px){
+ .spin-game{display:flex;max-width:30em;padding:1em .7em .55em;gap:.75em}
+ .spin-table{max-width:max(285px,47svh)}
+ .spin-controls{width:100%;gap:.72em}
+ .spin-controls .row button{font-size:1em}
+ .spin-controls .truth-choice,.spin-controls .dare-choice{font-size:1.15em}
+ .spin-controls .tag{font-size:.84em}
+}

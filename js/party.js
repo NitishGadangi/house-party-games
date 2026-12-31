@@ -6,6 +6,15 @@ const party = (() => {
     const seconds = Math.ceil(ms/1000)
     return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')
   }
+  function weightedPlayer(turns,excluded=-1) {
+    const eligible = turns.map((_,i)=>i).filter(i=>i!==excluded)
+    const first = Math.floor(Math.random()*eligible.length)
+    if (eligible.length===1 || Math.random()<0.7) return eligible[first]
+
+    const draw = Math.floor(Math.random()*(eligible.length-1))
+    const second = eligible[draw>=first ? draw+1 : draw]
+    return turns[second]<turns[eligible[first]] ? second : eligible[first]
+  }
   function shuffle(items) {
     for (let i=items.length-1;i>0;i--) {
       const j = Math.floor(Math.random()*(i+1))
@@ -52,5 +61,5 @@ const party = (() => {
       countdown(seconds)
     }
   }
-  return {tick,escape,button,time,shuffle,timer,scoresView,input,restore}
+  return {weightedPlayer,tick,escape,button,time,shuffle,timer,scoresView,input,restore}
 })()

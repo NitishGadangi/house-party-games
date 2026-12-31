@@ -52,6 +52,16 @@ Random picks one of eight categories with equal probability. Each has 30 pairs. 
 
 Both modes share the same turn counts within a game. Refreshing or changing settings keeps those counts. **Play again** starts fresh. Games saved before turn tracking began count only the most recent Imposter when they resume.
 
+## Play Truth or Dare
+
+Add 2–12 players or select a saved group. Arrange the names clockwise, starting at the top of the circle. Choose who gives dares in the lobby or before any first spin.
+
+1. Tap the bottle or **Spin the bottle**. The neck points at the player who chooses **Truth** or **Dare**.
+2. Anyone can ask a truth question. For a dare, **Everyone** lets the group decide. **Random player** spins again to choose one other player to give the dare.
+3. Make up the questions and dares together. Tap **Next round** to continue or **End game** to see each player’s choices. The recap counts choices, with no scores or rankings.
+
+The two spins use separate turn histories and the same 70/30 draw as Find the Imposter. The second spin excludes the recipient. Reloading finishes a spin with its original result. **Play again** keeps the seating and dare setting, and clears both histories and the recap.
+
 ## Shared controls and privacy
 
 Refreshing a private Imposter card returns to the same player's handoff. Each game has a separate local save. Returning home clears the current game after confirmation if in progress. Secrets are hidden in the interface but can be inspected in browser storage, so use a trusted device.

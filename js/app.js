@@ -1,4 +1,4 @@
-const games = [sketch, imposter]
+const games = [sketch, imposter, truth]
 const main = document.querySelector('main')
 const sound = document.querySelector('#sound')
 const vibration = document.querySelector('#vibration')
@@ -79,6 +79,8 @@ function feedback(action) {
     if (audio.state!=='running') audio.resume().catch(()=>{})
   } catch { return }
   switch(action) {
+    case 'truth': pulse(580,.23,.2,0,880); break
+    case 'dare': pulse(380,.18,.24,0,160,'triangle'); break
     case 'add': pulse(420,.14,.2,0,920); break
     case 'remove': pulse(610,.15,.2,0,210); break
     case 'level': pulse(1250,.05,.15,0,650,'triangle'); break
@@ -102,6 +104,9 @@ function feedback(action) {
       break
     default: pulse(480,.09,.18,0,240)
   }
+}
+function spinTick() {
+  if (audio && !muted) pulse(1080,.045,.085,0,540,'triangle')
 }
 function countdown(seconds) {
   if (!audio || muted) return
@@ -188,8 +193,8 @@ main.oninput = e => {
   feedback('level')
   render()
 }
-setInterval(()=>game?.tick(state),100)
-document.addEventListener('visibilitychange',()=>{ game?.tick(state); keepAwake() })
+setInterval(()=>game?.tick?.(state),100)
+document.addEventListener('visibilitychange',()=>{ game?.tick?.(state); keepAwake() })
 window.addEventListener('pagehide',()=>{
   const running = game?.running(state)
   game?.restore(state)
