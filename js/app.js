@@ -143,6 +143,9 @@ function render() {
   main.innerHTML = game ? game.view(state) : `
     <section class="home">
       <h1>Pick a <span>game<svg viewBox="0 0 200 22" aria-hidden="true"><path d="M5 15Q95-2 195 9M38 19Q110 9 165 16" stroke="#8053f9" fill="none" stroke-width="6" stroke-linecap="round"/></svg></span></h1>
+      <button class="manage" data-roster="manage">
+        <svg width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20q0-6 7-6t7 6M16 5a3 3 0 0 1 0 6m2 4q4 1 4 5"/></svg>Manage players
+      </button>
       <div class="cards">${games.map(item=>`
         <article class="${item.id}"><div class="art"><img src="./${item.image}" alt=""></div>
         <div class="details">
@@ -155,7 +158,7 @@ function render() {
   window.scrollTo(0,0)
 }
 document.querySelector('#home').onclick = () => {
-  if (!game || (game.active(state) && !confirm('Leave this game and clear all progress?'))) return
+  if (!game || (game.active(state) && !confirm('Leave this game? Saved players and groups will stay.'))) return
   quiet()
   feedback('home')
   try { localStorage.removeItem(key+'.'+game.id) } catch {}
@@ -165,18 +168,34 @@ document.querySelector('#home').onclick = () => {
 main.onclick = event => {
   const b = event.target.closest('button')
   if (!b) return
-  if (b.dataset.game) {
+  if (b.dataset.roster) {
+    feedback('open')
+    roster.open(b.dataset.roster,state,game?.max)
+  } else if (b.dataset.game) {
     game = games.find(item=>item.id===b.dataset.game)
     feedback('open')
     state = game.create()
+    roster.load(state)
     render()
   } else if (b.dataset.action) game.action(state,b.dataset.action,Number(b.value))
 }
-main.onsubmit = e => { e.preventDefault(); game.add(state,e.target) }
-main.oninput = e => game.input(state,e.target)
+main.onsubmit = e => { e.preventDefault(); roster.add(state,e.target,game.max) }
+main.oninput = e => {
+  if (e.target.name!=='group') return game.input(state,e.target)
+  roster.load(state,Number(e.target.value))
+  feedback('level')
+  render()
+}
 setInterval(()=>game?.tick(state),100)
 document.addEventListener('visibilitychange',()=>{ game?.tick(state); keepAwake() })
-window.addEventListener('pagehide',()=>{game?.restore(state); quiet(); save()})
+window.addEventListener('pagehide',()=>{
+  const running = game?.running(state)
+  game?.restore(state)
+  quiet()
+  if (running) {
+    try { if (localStorage.getItem(key)) save() } catch {}
+  }
+})
 window.addEventListener('pageshow',e=>{ if(e.persisted) render() })
 game?.restore(state)
 updateSound()

@@ -13,20 +13,6 @@ const party = (() => {
     }
     return items
   }
-  function add(s,form,limit=Infinity) {
-    if (s.names.length>=limit) return
-    const field = form.querySelector('input')
-    const name = field.value.trim().replace(/\s+/g,' ')
-    if (!name || s.names.some(n=>n.toLowerCase()===name.toLowerCase())) {
-      field.setCustomValidity(name?'That name is already playing.':'Enter a name.')
-      field.reportValidity()
-      return
-    }
-    feedback('add')
-    s.names.push(name)
-    render()
-    main.querySelector('form input')?.focus()
-  }
   function input(s,field) {
     if (field.type!=='range') return field.setCustomValidity('')
     s.seconds = Number(field.value)
@@ -38,11 +24,6 @@ const party = (() => {
       s.left = Math.max(0,s.end-Date.now())
       s.end = null
     }
-  }
-  function players(s,limit=Infinity) {
-    return `${s.names.length<limit?'<form><input placeholder="Player name" aria-label="Player name" maxlength="32" autocomplete="off" required><button class="primary">Add</button></form>':''}
-          <div class="list">${s.names.map((n,i)=>`<div>${escape(n)}${button('remove','×',i,'remove','aria-label="Remove player '+(i+1)+'"')}</div>`).join('')}</div>
-`
   }
   function timer(s,label) {
     return `<label>${label} <output>${s.seconds} seconds</output><input type="range" min="60" max="300" step="30" value="${s.seconds}"></label>`
@@ -70,5 +51,5 @@ const party = (() => {
       countdown(seconds)
     }
   }
-  return {tick,escape,button,time,shuffle,players,timer,scoresView,add,input,restore}
+  return {tick,escape,button,time,shuffle,timer,scoresView,input,restore}
 })()

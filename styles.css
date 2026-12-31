@@ -106,3 +106,37 @@ legend{margin-bottom:.65em}
 .imposter:is(.caught,.escaped) .list>div{display:grid;gap:.25em}
 .imposter:is(.caught,.escaped) .list strong{white-space:normal;font-size:1.35em}
 @media(max-width:420px){.modes .row{gap:.3em;font-size:.9em}}
+.manage{margin:0 auto 1.6em;padding:.55em 1em;border-radius:2em;background:#c5f5d6;box-shadow:0 3px var(--ink)}
+.home h1{margin-bottom:.52em}
+.lineup,#roster[open]{display:flex;flex-direction:column;gap:.85em}
+.lineup select,#roster input:not([type=checkbox]){width:100%;max-width:100%}
+.lineup select{display:block;font:inherit;padding:.65em;border:2px solid;border-radius:12px;margin-top:.4em;background:white;color:inherit}
+.roster-heading,.roster-footer{display:flex;align-items:center;justify-content:space-between;gap:.5em;flex-wrap:wrap}
+.roster-heading{font-weight:800;text-align:left}
+.link{min-height:42px;padding:.25em;background:none;border:none;box-shadow:none;color:#562ac6;font-size:.94em}
+.link:hover{text-decoration:underline}
+.danger,.lineup [role=alert],#roster [role=alert]{color:#a32940}
+#roster{width:min(92%,36em);max-width:92%;max-height:90dvh;border:var(--line);border-radius:24px;box-shadow:5px 6px var(--ink);padding:clamp(1em,4vw,2em);color:var(--ink);overscroll-behavior:contain;overflow-wrap:anywhere}
+#roster::backdrop{background:#211d3180}
+body:has(#roster[open]){overflow:hidden}
+#roster>*{flex-shrink:0}
+#roster h2{margin:0;font-size:clamp(1.5em,4vw,2em)}
+#roster p{font-size:1em}
+#group-name{margin-top:.45em}
+.directory{display:grid;gap:.4em}
+.directory>[data-person]:not([hidden]),.saved-group{display:flex;align-items:center;gap:.6em;padding:.25em .7em;background:#f4efff;border-radius:12px;min-height:48px;text-align:left}
+.directory span{flex:1;min-width:0}
+.directory .member{cursor:pointer}
+.directory .member:has(:checked){background:#c5f5d6}
+.member input{width:21px;height:21px;flex:none;accent-color:var(--purple)}
+.saved-group{display:grid;padding:1em}
+.saved-group h3{margin:0}
+.saved-group .roster-heading span{margin-right:auto}
+.roster-footer{position:sticky;bottom:-1px;background:white;padding:.65em 0}
+.roster-footer button{flex:1;padding:.6em .4em}
+#roster [data-edit] button{padding:.5em}
+@media(max-width:480px){
+ #roster [data-edit]{flex-wrap:wrap}
+ #roster [data-edit] input{flex-basis:100%}
+ #roster .directory{font-size:.94em}
+}

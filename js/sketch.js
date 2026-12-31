@@ -1,5 +1,5 @@
 const sketch = (() => {
-  const {escape,button,time,shuffle,players,timer,scoresView,add,input,restore} = party
+  const {escape,button,time,shuffle,timer,scoresView,input,restore} = party
   const levels = ['Easy','Medium','Hard']
   const isLetter = c => /[a-z0-9]/i.test(c)
   const count = word => [...word].filter(isLetter).length
@@ -33,7 +33,7 @@ const sketch = (() => {
     switch(s.screen) {
       case 'lobby':
         body = `<h1>Sketch Relay</h1><p>Grab paper and a pen. Add at least two players.</p>
-          ${players(s)}${timer(s,'Round time')}${difficulty}${button('start','Select a word and start the game','', 'primary',s.names.length<2?'disabled':'')}`
+          ${roster.players(s)}${timer(s,'Round time')}${difficulty}${button('start','Select a word and start the game','', 'primary',s.names.length<2?'disabled':'')}`
         break
       case 'pass':
         body = `<h1>Pass to ${name}</h1><p>Everyone else, look away!</p>${button('show','Show my words')}`
@@ -107,5 +107,5 @@ const sketch = (() => {
   }
   return {id:'sketch',name:'Sketch Relay',image:'pencil.svg',players:2,
     description:'One person draws on paper. Everyone else races to guess the word!',
-    create,view,action,add,input,tick:s=>party.tick(s,'reveal'),restore,running,active:s=>s.screen!=='final' && s.names.length>0}
+    create,view,action,input,tick:s=>party.tick(s,'reveal'),restore,running,active:s=>s.screen!=='final' && s.names.length>0}
 })()

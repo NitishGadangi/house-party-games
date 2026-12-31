@@ -2,6 +2,17 @@
 
 Open [index.html](./index.html) directly in a modern browser. All site files are local. There is no build, installation or account setup.
 
+## Players and groups
+
+On the home screen, open **Manage players**. Add names under **Players**, then choose **Groups → Create group**. Name your group, select its members and save. You can also add new names as you go. Search narrows the list, and **Select all** and **Deselect all** apply to the visible names.
+
+- Both games load the most recently created or selected group. Choose a different group in the lobby or use **Clear selection** to start from scratch and forget the default.
+- **Select players** lets you adjust the lineup for one game. Adding a new name saves it to the directory. Removing someone from the lobby leaves the saved group unchanged. Use **Save as new group** to keep a different lineup.
+- Sketch Relay needs at least two players. Find the Imposter needs 3–12. For a larger group, choose who will play in the lobby.
+- Renaming a player updates every group. Deleting a player removes them from all groups. Deleting a group keeps its players. **Clear all players and groups** leaves sound and vibration preferences intact.
+
+Names and memberships stay in this browser’s local storage on this device. Anyone using the same browser profile can see them. Other devices and the local and hosted versions have separate directories. Clearing site data removes the directory. Clearing cached files alone usually leaves it intact.
+
 ## Play Sketch Relay
 
 Gather at least two players, a pen and paper or a whiteboard. Add names in drawing order. Medium and 90 seconds are selected initially. You can change the time in the lobby or before each turn.

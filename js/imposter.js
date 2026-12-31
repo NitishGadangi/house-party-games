@@ -1,5 +1,5 @@
 const imposter = (() => {
-  const {escape,button,time,shuffle,players,timer,scoresView} = party
+  const {escape,button,time,shuffle,timer,scoresView} = party
   const categories = Object.keys(imposterPairs)
   const randomIndex = size => Math.floor(Math.random()*size)
   const create = () => ({
@@ -49,7 +49,7 @@ const imposter = (() => {
     switch (s.screen) {
       case 'lobby':
         body = `<h1>Find the Imposter</h1><p>Add 3–12 players. Spot the odd one out.</p>
-          ${players(s,12)}${settings(s)}${button('start','Start round','','primary',names.length<3?'disabled':'')}`
+          ${roster.players(s,12)}${settings(s)}${button('start','Start round','','primary',names.length<3||names.length>12?'disabled':'')}`
         break
       case 'settings':
         body = `<h1>Round settings</h1>${settings(s)}${button('board','Back to scores')}`
@@ -161,6 +161,6 @@ const imposter = (() => {
   }
   return {id:'imposter',name:'Find the Imposter',image:'detective.svg',players:3,max:12,
     description:'Trade clues and spot the odd one out. Play Classic or Undercover!',
-    create,view,action,input,restore,running,add:(s,form)=>party.add(s,form,12),
+    create,view,action,input,restore,running,
     tick:s=>party.tick(s,'vote'),active:s=>s.screen!=='final' && s.names.length>0}
 })()
