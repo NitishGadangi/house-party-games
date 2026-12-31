@@ -103,8 +103,8 @@ legend{margin-bottom:.65em}
 .modes:has([value=classic]:checked) .undercover-help,
 .modes:has([value=undercover]:checked) .classic-help,
 .modes:has([value=undercover]:checked) ~ .toggle{display:none}
-.imposter:is(.caught,.escaped) .list>div{display:grid;gap:.25em}
-.imposter:is(.caught,.escaped) .list strong{white-space:normal;font-size:1.35em}
+.imposter.result .list>div{display:grid;gap:.25em}
+.imposter.result .list strong{white-space:normal;font-size:1.35em}
 @media(max-width:420px){.modes .row{gap:.3em;font-size:.9em}}
 .manage{margin:0 auto 1.6em;padding:.55em 1em;border-radius:2em;background:#c5f5d6;box-shadow:0 3px var(--ink)}
 .home h1{margin-bottom:.52em}
@@ -140,3 +140,11 @@ body:has(#roster[open]){overflow:hidden}
  #roster [data-edit] input{flex-basis:100%}
  #roster .directory{font-size:.94em}
 }
+.order-tip{font-size:.95em;text-align:left}
+.sortable{counter-reset:seat}
+.sortable>div{counter-increment:seat;gap:.25em;padding:.25em .4em}
+.sortable span{flex:1;min-width:0}
+.sortable span::before{content:counter(seat) ". ";color:var(--purple)}
+.grip{touch-action:none;cursor:grab;user-select:none;min-width:44px;padding:0;border:0;background:transparent;box-shadow:none;color:var(--purple)}
+.sortable .dragging{position:relative;z-index:1;background:#dfd1ff;box-shadow:0 3px 0 var(--ink)}
+.dragging .grip{cursor:grabbing}

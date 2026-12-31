@@ -154,6 +154,7 @@ function render() {
           <button class="primary" aria-label="Play ${item.name}" data-game="${item.id}">Play game ${arrow}</button>
         </div></article>`).join('')}</div>
     </section>`
+  if (state?.screen==='lobby') roster.bindOrder(state)
   main.focus({preventScroll:true})
   window.scrollTo(0,0)
 }

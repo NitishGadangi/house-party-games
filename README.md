@@ -27,13 +27,13 @@ Gather at least two players, a pen and paper or a whiteboard. Add names in drawi
 Use one device with 3–12 players. Turn off screen sharing during private cards. Choose a category or keep Random and set a discussion time from 60 to 300 seconds (default 120). Choose a mode before starting or under **Change settings** between rounds.
 
 - **Classic** is the default. One player sees “You are the Imposter” instead of the group word. You can turn off the category hint.
-- **Undercover** gives everyone a word and the same category. One player gets a related word, such as Tiger when the others get Lion. Either word can go to the Imposter. Nobody sees a role until the vote. If caught, the Imposter guesses the group word before both words are shown.
+- **Undercover** gives everyone a word and the same category. One player gets a related word, such as Tiger when the others get Lion. Either word can go to the Imposter. Nobody sees a role until the vote. Both words are revealed when the vote is confirmed.
 
-1. Pass the device in entry order. Each player taps to read their card, then hides it. Keep your card private.
-2. Start with the named player. Go around twice, giving one short clue per turn without saying the word.
+1. Drag the handles in the lobby to match the seating order, or focus a handle and use the up and down arrows. This leaves the saved group unchanged. Pass the device in that order. Each player taps to read their card, then hides it. Keep your card private.
+2. Start with the randomly chosen player and follow the seating order. Go around twice, giving one short clue per turn without saying the word.
 3. Start the discussion timer. When time runs out or someone taps **Vote now**, point together at one suspect. Discuss ties and point again before confirming a name.
-4. An undetected Imposter earns 2 points. A caught Imposter makes one spoken guess before the word is revealed. A correct guess earns the Imposter 1 point. Otherwise, everyone else earns 1 point each.
-5. Change settings between rounds without changing the roster or scores. **Play again** resets scores and word decks with the same players and settings.
+4. Confirming the vote reveals the Imposter and awards points immediately. If caught, everyone except the Imposter earns 1 point each. If the Imposter escapes, only the Imposter earns 1 point.
+5. Choose the next category directly on the scoreboard, or keep the current selection. Use **Change settings** for mode, hint and discussion time. **Play again** resets scores and word decks with the same players and settings.
 
 Random picks one of eight categories with equal probability. Each has 30 pairs. Both modes draw from the same shuffled category deck, so switching modes preserves progress. Each player has an equal chance to be the Imposter every round, including the previous Imposter.
 

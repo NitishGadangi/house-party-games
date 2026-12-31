@@ -59,7 +59,7 @@ const roster = (() => {
   const control = (action,label,id=0,style='link') =>
     `<button type="button" class="${style}" data-roster="${action}" value="${id}">${label}</button>`
 
-  function players(s,max=Infinity) {
+  function players(s,max=Infinity,reorderable=false) {
     const count = s.names.length
     const chosen = group(s.groupId)
     const changed = chosen && JSON.stringify(names(chosen.playerIds))!==JSON.stringify(s.names)
@@ -71,9 +71,88 @@ const roster = (() => {
       ${count<max?addForm():''}
       <div class="roster-heading">Playing today (${count}) ${data.players.length?control('pick','Select players'):''}</div>
       ${count>max?`<p role="alert">Remove ${count-max} to play with at most ${max}. Your saved group stays the same.</p>`:''}
-      <div class="list">${s.names.map((n,i)=>`<div>${escape(n)}${party.button('remove','×',i,'remove','aria-label="Remove player '+(i+1)+'"')}</div>`).join('')}</div>
+      ${reorderable && count>1?'<p class="order-tip">Drag the handles to match your seating order.</p>':''}
+      <div class="list ${reorderable && count>1?'sortable':''}">${s.names.map((n,i)=>`<div>
+        ${reorderable && count>1?`<button class="grip" aria-label="Move player ${i+1}" aria-keyshortcuts="ArrowUp ArrowDown" title="Drag or use the up and down arrows">
+          <svg width="18" height="24" viewBox="0 0 18 24" fill="currentColor" aria-hidden="true">
+            <circle cx="5" cy="5" r="2"/><circle cx="13" cy="5" r="2"/><circle cx="5" cy="12" r="2"/><circle cx="13" cy="12" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="13" cy="19" r="2"/>
+          </svg></button>`:''}
+        <span>${escape(n)}</span>${party.button('remove','×',i,'remove','aria-label="Remove player '+(i+1)+'"')}</div>`).join('')}</div>
       ${count?`<div class="roster-heading">${!chosen||changed?control('copy','Save as new group'):''}${control('clearLobby','Clear selection')}</div>`:''}
     </div>`
+  }
+
+  function bindOrder(s) {
+    const list = main.querySelector('.sortable')
+    if (!list) return
+    const rows = [...list.children]
+    const move = (from,to,keyboard=false) => {
+      if (from===to || to<0 || to>=rows.length) return
+      const y = rows[from].getBoundingClientRect().top
+      const draft = main.querySelector('input[name=player]')?.value
+      const [name] = s.names.splice(from,1)
+      s.names.splice(to,0,name)
+      feedback('level')
+      render()
+      if (draft) main.querySelector('input[name=player]').value=draft
+      const handles = main.querySelectorAll('.grip')
+      window.scrollBy(0,handles[from].parentElement.getBoundingClientRect().top-y)
+      if (keyboard) handles[to].focus()
+    }
+    list.onkeydown = e => {
+      if (!e.target.matches('.grip') || !['ArrowUp','ArrowDown'].includes(e.key)) return
+      e.preventDefault()
+      const from = rows.indexOf(e.target.parentElement)
+      move(from,from+(e.key==='ArrowUp'?-1:1),true)
+    }
+    list.onpointerdown = e => {
+      const handle = e.target.closest('.grip')
+      if (!handle || e.button!==0 || !e.isPrimary || list.onpointermove) return
+      const row = handle.parentElement
+      const from = rows.indexOf(row)
+      const bounds = rows.map(item=>item.getBoundingClientRect())
+      const centers = bounds.map(rect=>rect.top+rect.height/2)
+      const stride = bounds[from].height+parseFloat(getComputedStyle(list).rowGap)
+      const start = e.clientY+window.scrollY
+      let pointer = e.clientY
+      let frame
+      let to = from
+      handle.setPointerCapture(e.pointerId)
+      row.classList.add('dragging')
+      function position() {
+        const dy = pointer+window.scrollY-start
+        const center = centers[from]+dy
+        to = from
+        while (to>0 && center<centers[to-1]+stride/2) to--
+        while (to<rows.length-1 && center>centers[to+1]-stride/2) to++
+        rows.forEach((item,i)=>{
+          const shift = i===from ? dy : i>=to && i<from ? stride : i<=to && i>from ? -stride : 0
+          item.style.transform='translateY('+shift+'px)'
+        })
+      }
+      function scroll() {
+        const speed = pointer<54 ? -10 : pointer>innerHeight-54 ? 10 : 0
+        if (!speed) return
+        window.scrollBy(0,speed)
+        position()
+        frame=requestAnimationFrame(scroll)
+      }
+      list.onpointermove = event => {
+        if (event.pointerId!==e.pointerId) return
+        pointer=event.clientY
+        position()
+        cancelAnimationFrame(frame)
+        frame=requestAnimationFrame(scroll)
+      }
+      list.onpointerup = list.onlostpointercapture = list.onpointercancel = event => {
+        if (event.pointerId!==e.pointerId) return
+        cancelAnimationFrame(frame)
+        list.onpointermove=list.onpointerup=list.onpointercancel=list.onlostpointercapture=null
+        row.classList.remove('dragging')
+        rows.forEach(item=>item.style.transform='')
+        if (event.type==='pointerup') move(from,to)
+      }
+    }
   }
 
   function directoryRows() {
@@ -261,5 +340,5 @@ const roster = (() => {
     }
     show()
   }
-  return {open,load,add,players}
+  return {open,load,add,players,bindOrder}
 })()

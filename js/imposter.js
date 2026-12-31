@@ -24,8 +24,11 @@ const imposter = (() => {
     s.suspect = null
     s.screen = 'pass'
   }
-  function settings(s) {
+  function categoryPicker(s,label) {
     const choices = ['Random',...categories].map(c=>`<option ${c===s.category?'selected':''}>${c}</option>`)
+    return `<label>${label}<select name="category">${choices.join('')}</select></label>`
+  }
+  function settings(s) {
     return `<fieldset class="modes"><legend>Game mode</legend>
         <div class="row">
           <label><input type="radio" name="mode" value="classic" ${s.undercover?'':'checked'}>Classic</label>
@@ -34,14 +37,19 @@ const imposter = (() => {
         <p class="classic-help">The Imposter knows their role and gets no word.</p>
         <p class="undercover-help">One player gets a different but related word. Nobody is told their role.</p>
       </fieldset>
-      <label>Category<select name="category">${choices.join('')}</select></label>
+      ${categoryPicker(s,'Category')}
       <label class="toggle"><input type="checkbox" name="hint" ${s.hint?'checked':''}>Imposter sees the category</label>
       ${timer(s,'Discussion time')}`
   }
   function revealWords(s) {
-    if (!s.undercover) return `<p>The word was</p><h1>${s.word}</h1>`
+    if (!s.undercover) return `<p>The word was <strong>${s.word}</strong>.</p>`
     return `<div class="list"><div>Group word<strong>${s.word}</strong></div>
       <div>Imposter word<strong>${s.otherWord}</strong></div></div>`
+  }
+  function resolveVote(s) {
+    const caught = s.suspect===s.spy
+    s.scores = s.scores.map((points,i)=>points+Number(caught ? i!==s.spy : i===s.spy))
+    s.screen = 'result'
   }
   function view(s) {
     const names = s.names.map(escape)
@@ -49,7 +57,7 @@ const imposter = (() => {
     switch (s.screen) {
       case 'lobby':
         body = `<h1>Find the Imposter</h1><p>Add 3–12 players. Spot the odd one out.</p>
-          ${roster.players(s,12)}${settings(s)}${button('start','Start round','','primary',names.length<3||names.length>12?'disabled':'')}`
+          ${roster.players(s,12,true)}${settings(s)}${button('start','Start round','','primary',names.length<3||names.length>12?'disabled':'')}`
         break
       case 'settings':
         body = `<h1>Round settings</h1>${settings(s)}${button('board','Back to scores')}`
@@ -78,20 +86,17 @@ const imposter = (() => {
           <div class="suspects">${names.map((n,i)=>button('select',n,i,'option','aria-pressed="'+(s.suspect===i)+'"')).join('')}</div>
           ${button('confirm','Confirm vote','','primary',s.suspect===null?'disabled':'')}`
         break
-      case 'guessWord':
-        body = `<h1>Imposter caught!</h1><p>${names[s.spy]}, make one guess aloud at the group’s word.</p>
-          ${button('reveal','Reveal word')}`
+      case 'result': {
+        const caught = s.suspect===s.spy
+        const outcome = caught
+          ? `${names[s.spy]} was the Imposter. Everyone else earns 1 point each.`
+          : `You voted for ${names[s.suspect]}. ${names[s.spy]} was the Imposter and earns 1 point.`
+        body = `<h1>${caught?'Imposter caught!':'The Imposter escaped!'}</h1>
+          <p>${outcome}</p>${revealWords(s)}${button('score','Show scores')}`
         break
-      case 'caught':
-        body = `<p>${names[s.spy]} was the Imposter.</p>${revealWords(s)}
-          ${button('right','Guessed right')}${option('wrong','Guessed wrong')}`
-        break
-      case 'escaped':
-        body = `<h1>The Imposter escaped!</h1><p>You voted for ${names[s.suspect]}. ${names[s.spy]} was the Imposter and earns 2 points.</p>
-          ${revealWords(s)}${button('score','Show scores')}`
-        break
+      }
       case 'board':
-        body = scoresView(s)+button('next','Next round')+option('settings','Change settings')+option('end','End game')
+        body = scoresView(s)+categoryPicker(s,'Next round category')+button('next','Next round')+option('settings','Change settings')+option('end','End game')
         break
       case 'final':
         body = scoresView(s)+button('again','Play again')+option('home','Home')
@@ -125,17 +130,8 @@ const imposter = (() => {
       case 'pause': party.restore(s); quiet(); break
       case 'vote': quiet(); s.end=null; s.screen='vote'; break
       case 'select': s.suspect=i; break
-      case 'confirm': s.screen=s.suspect===s.spy?'guessWord':'escaped'; break
-      case 'reveal': s.screen='caught'; break
-      case 'score':
-      case 'right':
-      case 'wrong':
-        s.scores=s.scores.map((points,index)=>{
-          if (id==='wrong') return points+Number(index!==s.spy)
-          return index===s.spy ? points+(id==='score'?2:1) : points
-        })
-        s.screen='board'
-        break
+      case 'confirm': resolveVote(s); break
+      case 'score': s.screen='board'; break
       case 'settings':
       case 'board': s.screen=id; break
       case 'end':
@@ -148,6 +144,7 @@ const imposter = (() => {
     render()
   }
   function restore(s) {
+    if (['guessWord','caught','escaped'].includes(s.screen)) resolveVote(s)
     if (s.screen==='card') s.screen='pass'
     party.restore(s)
   }
